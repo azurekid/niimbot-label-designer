@@ -142,7 +142,23 @@
     return { x: el.cx + Math.sin(a) * d, y: el.cy - Math.cos(a) * d };
   }
 
+  /* toolbar under the label for the selected element (the only easy way to delete on a touch screen) */
+  function updateSelbar() {
+    const el = sel(), bar = $('selbar');
+    bar.hidden = !el;
+    if (!el) return;
+    const d = el.type === 'deco' && LD.findDecoration(el.key);
+    const b = el.type === 'border' && LD.findBorder(el.key);
+    $('selName').textContent = el.type === 'text' ? '“' + String(el.text || '').split('\n')[0].slice(0, 24) + '”'
+      : d ? d.name : b ? 'Border: ' + b.name : el.type === 'image' ? 'Image' : el.type === 'shape' ? 'Shape' : el.type;
+    $('selDup').hidden = el.type === 'border';
+  }
+  $('selDel').addEventListener('click', () => { const el = sel(); if (el) removeEl(el); });
+  $('selDup').addEventListener('click', () => { const el = sel(); if (el) duplicate(el); });
+  $('selDone').addEventListener('click', () => { selId = null; changed(true); });
+
   function drawOverlay() {
+    updateSelbar();
     const dpr = window.devicePixelRatio || 1, k = scale();
     const ctx = overlay.getContext('2d');
     ctx.setTransform(1, 0, 0, 1, 0, 0);

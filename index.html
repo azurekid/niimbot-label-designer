@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#b3122e">
 <title>Label Designer for Niimbot B21</title>
-<link rel="stylesheet" href="css/style.css?v=28">
+<link rel="stylesheet" href="css/style.css?v=29">
 </head>
 <body>
 <header class="topbar">
@@ -66,6 +66,12 @@
         <canvas id="view"></canvas>
         <canvas id="overlay"></canvas>
       </div>
+    </div>
+    <div id="selbar" class="selbar" hidden>
+      <span id="selName"></span>
+      <button type="button" id="selDup" title="Duplicate (⌘/Ctrl+D)">⧉ Duplicate</button>
+      <button type="button" id="selDel" class="danger" title="Delete (Delete key)">🗑 Delete</button>
+      <button type="button" id="selDone" title="Deselect (Esc)">✓ Done</button>
     </div>
     <p class="hint">Drag to move · corner handles resize (Shift = free ratio) · round handle rotates (Shift = 15° steps) · arrows nudge · Delete removes · ⌘/Ctrl+D duplicates.
       “Sharp” is for designing; choose View › “Printer dots” to see exactly what the 203 dpi printer will print.</p>
@@ -200,23 +206,23 @@
   <button type="button" data-tab="print">⎙ Export &amp; print</button>
 </nav>
 
-<script src="js/core.js?v=28"></script>
-<script src="js/sizes.js?v=28"></script>
-<script src="js/render.js?v=28"></script>
-<script src="js/themes/basic.js?v=28"></script>
-<script src="js/themes/christmas.js?v=28"></script>
-<script src="js/themes/christmas-more.js?v=28"></script>
-<script src="js/themes/christmas-extra.js?v=28"></script>
-<script src="js/themes/christmas-templates.js?v=28"></script>
-<script src="js/themes/kit.js?v=28"></script>
-<script src="js/themes/birthday.js?v=28"></script>
-<script src="js/themes/wedding.js?v=28"></script>
-<script src="js/themes/valentine.js?v=28"></script>
-<script src="js/themes/easter.js?v=28"></script>
-<script src="js/themes/thanksgiving.js?v=28"></script>
-<script src="js/themes/school.js?v=28"></script>
+<script src="js/core.js?v=29"></script>
+<script src="js/sizes.js?v=29"></script>
+<script src="js/render.js?v=29"></script>
+<script src="js/themes/basic.js?v=29"></script>
+<script src="js/themes/christmas.js?v=29"></script>
+<script src="js/themes/christmas-more.js?v=29"></script>
+<script src="js/themes/christmas-extra.js?v=29"></script>
+<script src="js/themes/christmas-templates.js?v=29"></script>
+<script src="js/themes/kit.js?v=29"></script>
+<script src="js/themes/birthday.js?v=29"></script>
+<script src="js/themes/wedding.js?v=29"></script>
+<script src="js/themes/valentine.js?v=29"></script>
+<script src="js/themes/easter.js?v=29"></script>
+<script src="js/themes/thanksgiving.js?v=29"></script>
+<script src="js/themes/school.js?v=29"></script>
 <!-- Add new themes here, after kit.js -->
-<script src="js/niimbot.js?v=28"></script>
-<script src="js/app.js?v=28"></script>
+<script src="js/niimbot.js?v=29"></script>
+<script src="js/app.js?v=29"></script>
 </body>
 </html>

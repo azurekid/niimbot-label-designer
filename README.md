@@ -3,9 +3,12 @@
 A browser app for designing labels and printing them on a Niimbot B21 (203 dpi, black & white).
 Plain HTML/JS: no install, no build step, works offline.
 
+**▶ Use it online: https://azurekid.github.io/niimbot-label-designer/** (Chrome or Edge on a computer, or Chrome on
+Android, for Bluetooth printing; any browser for designing and PNG export).
+
 ## Run it
 
-Open `index.html` in Chrome or Edge to design and export labels.
+Use the link above, or run it from your own copy: open `index.html` in Chrome or Edge to design and export labels.
 
 For **direct Bluetooth printing**, the page must be served from `localhost` (Web Bluetooth needs a secure origin):
 

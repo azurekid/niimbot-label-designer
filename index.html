@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#b3122e">
+<title>Label Designer for Niimbot B21</title>
+<link rel="stylesheet" href="css/style.css?v=17">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="dot"></span>Label Designer <small>for Niimbot B21</small></div>
+  <label>Theme <select id="themeSel"></select></label>
+  <label>Label size <select id="sizeSel"></select></label>
+  <button id="openWizard" class="primary">✚ New label</button>
+  <button id="openGallery">▦ Templates</button>
+  <span class="spacer"></span>
+  <button id="undoBtn" title="Undo (⌘/Ctrl+Z)">Undo</button>
+  <button id="redoBtn" title="Redo (⌘/Ctrl+Shift+Z)">Redo</button>
+</header>
+
+<main class="layout">
+  <aside class="panel left" data-tab="add">
+    <section>
+      <h3>Add</h3>
+      <div class="row">
+        <button id="addText" class="primary">+ Text</button>
+        <label class="btn">+ Image<input type="file" id="addImage" accept="image/*" hidden></label>
+      </div>
+    </section>
+    <div class="tilesize" title="Size of the decoration tiles">
+      <span>Tile size</span><input type="range" id="tileSize" min="48" max="140" step="4" value="64">
+    </div>
+    <section>
+      <h3 id="decoTitle">Decorations</h3>
+      <div id="decoGrid" class="tiles"></div>
+    </section>
+    <section>
+      <h3>Shapes</h3>
+      <div id="shapeGrid" class="tiles"></div>
+    </section>
+    <section>
+      <h3>Borders</h3>
+      <div id="borderGrid" class="tiles wide"></div>
+    </section>
+  </aside>
+  <div class="gutter" data-side="left" title="Drag to resize · double-click to hide/show the panel"></div>
+
+  <section class="stage">
+    <div class="stagebar">
+      <label>Zoom <select id="zoomSel">
+        <option value="fit">Fit</option>
+        <option value="actual">Actual size (1:1)</option>
+        <option value="2">2×</option>
+        <option value="3">3×</option>
+      </select></label>
+      <label>View <select id="viewMode">
+        <option value="sharp">Sharp</option>
+        <option value="dots">Printer dots (exact print)</option>
+      </select></label>
+      <label class="chk"><input type="checkbox" id="showSafe" checked> Printhead edge</label>
+      <span class="dims" id="dims"></span>
+    </div>
+    <div id="stageWrap">
+      <div id="labelBox">
+        <canvas id="view"></canvas>
+        <canvas id="overlay"></canvas>
+      </div>
+    </div>
+    <p class="hint">Drag to move · corner handles resize (Shift = free ratio) · round handle rotates (Shift = 15° steps) · arrows nudge · Delete removes · ⌘/Ctrl+D duplicates.
+      “Sharp” is for designing; choose View › “Printer dots” to see exactly what the 203 dpi printer will print.</p>
+  </section>
+
+  <div class="gutter" data-side="right" title="Drag to resize · double-click to hide/show the panel"></div>
+  <aside class="panel right">
+    <section data-tab="edit">
+      <h3>Selected</h3>
+      <div id="props"><p class="muted">Click an element on the label.</p></div>
+    </section>
+    <section data-tab="edit">
+      <h3>Layers <small class="muted">(top first)</small></h3>
+      <ul id="layers"></ul>
+    </section>
+    <section data-tab="print">
+      <h3>Black &amp; white output</h3>
+      <div class="row">
+        <label class="chk"><input type="radio" name="mode" value="threshold" checked> Sharp</label>
+        <label class="chk"><input type="radio" name="mode" value="dither"> Dither</label>
+      </div>
+      <label class="slider">Threshold <input type="range" id="threshold" min="40" max="220" value="128"><output id="thresholdOut">128</output></label>
+      <div class="row">
+        <button id="exportPng" class="primary">Export PNG</button>
+        <button id="saveDesign">Save design</button>
+        <label class="btn">Open<input type="file" id="openDesign" accept=".json,application/json" hidden></label>
+      </div>
+      <p class="muted small" id="exportInfo"></p>
+    </section>
+    <section class="print" data-tab="print">
+      <h3>Print over Bluetooth <span class="badge">experimental</span></h3>
+      <p class="muted small">Not yet confirmed on every B21 version. If it fails, try another print method, or export the PNG.</p>
+      <div class="row">
+        <label>Density <select id="density"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
+        <label>Copies <input type="number" id="copies" min="1" max="50" value="1"></label>
+      </div>
+      <div class="row">
+        <label>Method <select id="btMethod"></select></label>
+        <label>Resolution <select id="btDpi"><option value="auto">Auto</option><option value="203">203 dpi (B21)</option><option value="300">300 dpi (B21 Pro)</option></select></label>
+      </div>
+      <label class="chk small"><input type="checkbox" id="btFit" checked> Fit inside the printable width</label>
+      <div class="row small muted">
+        <label>Unprintable at each side <input type="number" id="btSide" step="0.25" min="0" max="5" value="1.5" style="width:64px"> mm</label>
+      </div>
+      <div class="row small muted">
+        <label>Move down <input type="number" id="btOffset" step="0.25" min="-3" max="3" value="0.5" style="width:64px"> mm</label>
+        <label>Move right <input type="number" id="btOffsetX" step="0.25" min="-3" max="3" value="0" style="width:64px"> mm</label>
+      </div>
+      <label class="chk small"><input type="checkbox" id="btAll"> Show all Bluetooth devices in the picker</label>
+      <div class="row">
+        <button id="btConnect">Connect printer</button>
+        <button id="btPrint" class="primary" disabled>Print</button>
+        <button id="btTest" disabled title="Prints a frame on the label edge and a 20 mm ruler">Test label</button>
+        <button id="btAlign" disabled title="Prints an oversized pattern with numbered edge markers">Alignment test</button>
+      </div>
+      <p id="btStatus" class="small"></p>
+      <details id="btDetails"><summary class="small">Bluetooth log</summary>
+        <button id="btCopyLog" type="button">Copy log</button>
+        <pre id="btLog"></pre></details>
+    </section>
+  </aside>
+</main>
+
+<dialog id="gallery">
+  <div class="gal-head">
+    <h2>Templates</h2>
+    <input type="search" id="galSearch" placeholder="Search templates…" autocomplete="off">
+    <span class="muted small" id="galInfo"></span>
+    <span class="spacer"></span>
+    <button id="galClose" aria-label="Close">✕</button>
+  </div>
+  <div id="galGrid" class="gal-grid"></div>
+  <p class="muted small gal-foot">Click a template to use it. It replaces the current label; Undo brings your label back.</p>
+</dialog>
+
+<dialog id="wizard" aria-labelledby="wzTitle">
+  <div class="wz-head">
+    <h2 id="wzTitle">New label</h2>
+    <ol class="wz-steps" id="wzSteps">
+      <li data-step="0">Size</li><li data-step="1">Design</li><li data-step="2">Your text</li><li data-step="3">Finish</li>
+    </ol>
+    <button id="wzClose" aria-label="Close">✕</button>
+  </div>
+  <div class="wz-body">
+    <section class="wz-page" data-page="0">
+      <h3>1. Which labels are in your printer?</h3>
+      <p class="muted">The size is printed on the label roll (for example T50*30 = 50 mm wide, 30 mm high).</p>
+      <div class="wz-sizes" id="wzSizes"></div>
+    </section>
+    <section class="wz-page" data-page="1">
+      <h3>2. Pick a design</h3>
+      <p class="muted">Start from a ready-made design, or from an empty label. You can change everything afterwards.</p>
+      <input type="search" id="wzSearch" placeholder="Search designs…" autocomplete="off">
+      <div class="gal-grid wz-grid" id="wzGrid"></div>
+    </section>
+    <section class="wz-page" data-page="2">
+      <h3>3. Write your text</h3>
+      <div class="wz-split">
+        <div id="wzTexts" class="wz-texts"></div>
+        <div class="wz-preview"><canvas id="wzPreview"></canvas><p class="muted small">Preview at real proportions, as it will print.</p></div>
+      </div>
+    </section>
+    <section class="wz-page" data-page="3">
+      <h3>4. Your label is ready</h3>
+      <div class="wz-split">
+        <div class="wz-finish">
+          <button id="wzPrint" class="primary">⎙ Print over Bluetooth</button>
+          <button id="wzExport">⤓ Download PNG</button>
+          <button id="wzEdit">✎ Keep designing</button>
+          <p class="muted small">Printing for the first time? Chrome or Edge first asks you to choose your B21; then press <b>Print</b>
+            in the panel on the right.</p>
+          <p class="muted small">“Keep designing” takes you to the editor: move things, add decorations and borders, change fonts.
+            Your label is saved automatically.</p>
+        </div>
+        <div class="wz-preview"><canvas id="wzFinal"></canvas></div>
+      </div>
+    </section>
+  </div>
+  <div class="wz-foot">
+    <button id="wzBack">← Back</button>
+    <span class="spacer"></span>
+    <span class="muted small" id="wzHint"></span>
+    <button id="wzNext" class="primary">Next →</button>
+  </div>
+</dialog>
+
+<nav class="mobiletabs" id="mobileTabs">
+  <button type="button" data-tab="add" class="on">＋ Add</button>
+  <button type="button" data-tab="edit">✎ Edit</button>
+  <button type="button" data-tab="print">⎙ Export &amp; print</button>
+</nav>
+
+<script src="js/core.js?v=17"></script>
+<script src="js/sizes.js?v=17"></script>
+<script src="js/render.js?v=17"></script>
+<script src="js/themes/basic.js?v=17"></script>
+<script src="js/themes/christmas.js?v=17"></script>
+<script src="js/themes/christmas-more.js?v=17"></script>
+<script src="js/themes/christmas-extra.js?v=17"></script>
+<script src="js/themes/christmas-templates.js?v=17"></script>
+<!-- Add new themes here, e.g. <script src="js/themes/birthday.js?v=17"></script> -->
+<script src="js/niimbot.js?v=17"></script>
+<script src="js/app.js?v=17"></script>
+</body>
+</html>

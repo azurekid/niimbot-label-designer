@@ -626,6 +626,7 @@
   $('wzExport').addEventListener('click', () => $('exportPng').click());
   $('wzEdit').addEventListener('click', () => { selId = null; changed(true); closeWizard('edit'); });
   $('wzPrint').addEventListener('click', () => {
+    if (LD.niimbot.problem() && canShareFiles) { shareLabel(); return; }
     closeWizard('print');
     document.querySelector('section.print').scrollIntoView({ behavior: 'smooth', block: 'start' });
     // Still inside the click, so the browser lets us open the Bluetooth chooser.
@@ -888,6 +889,39 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   }
   const stamp = () => new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
+
+  /** The label as a 203 dpi PNG File, made synchronously so it can be shared inside the tap (Safari requires that). */
+  function labelFile() {
+    const url = LD.render.renderDesign(design, size()).toDataURL('image/png');
+    const bin = atob(url.slice(url.indexOf(',') + 1)), bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new File([withDpi(bytes.buffer)], `label-${size().id}-${stamp()}.png`, { type: 'image/png' });
+  }
+  const filesShareable = () => {
+    try { return !!(navigator.share && navigator.canShare && navigator.canShare({ files: [new File([new Uint8Array(1)], 'x.png', { type: 'image/png' })] })); }
+    catch (e) { return false; }
+  };
+  const canShareFiles = filesShareable();
+  /** Opens the share sheet (Niimbot app, Save to Photos, AirDrop …); falls back to a download. */
+  async function shareLabel() {
+    const file = labelFile();
+    if (!filesShareable()) { download(file, file.name); return; }
+    try { await navigator.share({ files: [file], title: 'Label' }); }
+    catch (e) { if (e.name !== 'AbortError') download(file, file.name); }
+  }
+  // Without Bluetooth (iPhone/iPad) the share sheet is the way to the printer: show it first.
+  const noBluetooth = !!LD.niimbot.problem();
+  if (canShareFiles) {
+    for (const id of ['sharePng', 'btShare']) $(id).hidden = false;
+    if (noBluetooth) { $('wzPrint').textContent = '⇪ Share to the Niimbot app'; }
+  }
+  if (LD.niimbot.isIOS() && noBluetooth) $('iosHelp').hidden = false;
+  $('sharePng').addEventListener('click', shareLabel);
+  $('btShare').addEventListener('click', shareLabel);
+  $('btCopyLink').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(location.href.split('#')[0]); $('btCopyLink').textContent = '✓ Link copied'; }
+    catch (e) { prompt('Copy this link:', location.href.split('#')[0]); }
+  });
 
   $('exportPng').addEventListener('click', () => {
     const c = LD.render.renderDesign(design, size());

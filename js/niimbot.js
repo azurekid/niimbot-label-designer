@@ -96,11 +96,17 @@ LD.niimbot = (function () {
   }
   const ok = (r) => r && r.length >= 1 && r[0] === 1;
 
+  /** iPhone, iPad (also iPadOS asking for the desktop site) or iPod. */
+  function isIOS() {
+    const ua = navigator.userAgent;
+    return /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  }
   /** Why Web Bluetooth can't be used here, or null. */
   function problem() {
     const ua = navigator.userAgent;
-    const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1 && !/Chrome\//.test(ua));
-    if (ios) return 'iPhone and iPad browsers don’t support Web Bluetooth. Use the free “Bluefy” browser app, or export the PNG and print it with the Niimbot app.';
+    // Browsers with Web Bluetooth (Chrome, Edge, and on iPhone/iPad the Bluefy app) are fine.
+    if (window.isSecureContext && navigator.bluetooth && navigator.bluetooth.requestDevice) return null;
+    if (isIOS()) return 'Safari and the other iPhone/iPad browsers can’t use Bluetooth (Apple doesn’t allow it). Use “Share” to send the label to the Niimbot app or Photos, or open this page in the Bluefy browser app.';
     if (!window.isSecureContext) return `Bluetooth only works on a secure page, and this one is ${location.origin}. On the computer running the server, open http://localhost:${location.port || 80}. On a phone, the app must be served over https.`;
     if (!navigator.bluetooth) {
       if (/Firefox\//.test(ua)) return 'Firefox doesn’t support Web Bluetooth. Open the app in Chrome or Edge.';
@@ -366,7 +372,7 @@ LD.niimbot = (function () {
   }
 
   return {
-    connect, disconnect, isConnected, print, problem, METHODS, dpi, dpmm, headDots,
+    connect, disconnect, isConnected, print, problem, isIOS, METHODS, dpi, dpmm, headDots,
     set dpiOverride(v) { dpiOverride = v; },
     _frame: frame, _encode: encode, _rowPackets: rowPackets,
     get info() { return info; },

@@ -16,7 +16,7 @@ For **direct Bluetooth printing**, the page must be served from `localhost` (Web
 python3 -m http.server 8000
 ```
 
-Then open http://localhost:8000 in Chrome or Edge. Safari and Firefox have no Web Bluetooth.
+Then open http://localhost:8000 in Chrome or Edge. Safari and Firefox have no Web Bluetooth (on iPhone/iPad see below).
 
 ## What it does
 
@@ -60,8 +60,16 @@ for example the official Niimbot app (image import) or the NiimBlue web app (htt
 The method that worked is remembered. If printing fails: open "Bluetooth log", press **Copy log** and share it.
 Requirements: Chrome or Edge on a computer or Android, on `http://localhost` or an `https` address
 (a phone opening `http://<computer-ip>:8000` is *not* secure, so Bluetooth is blocked there).
-iPhone/iPad browsers have no Web Bluetooth (the "Bluefy" browser app does). Close the Niimbot phone app
-first: the printer accepts only one Bluetooth connection.
+Close the Niimbot phone app first: the printer accepts only one Bluetooth connection.
+
+**iPhone and iPad.** Apple doesn't allow Web Bluetooth in Safari, and every iOS browser (Chrome too) uses Safari's
+engine, so no web page can print directly from them. The app shows two ways instead:
+
+- **⇪ Share** opens the share sheet with the label as a PNG at the exact label size (203 dpi): pick the Niimbot app,
+  or *Save Image* and add it as a picture in the Niimbot app. In the New label wizard the print button becomes
+  *Share to the Niimbot app*.
+- Or open the page in **Bluefy – Web BLE Browser** (free in the App Store), which does have Web Bluetooth; there
+  *Connect printer* works as on Android. *Copy link for Bluefy* puts the address on the clipboard.
 
 **Resolution.** The B21 prints at 203 dpi, the B21 Pro at 300 dpi. The app reads the model and printhead width
 when it connects (shown in the status line) and renders the label at the printer's own resolution, so it

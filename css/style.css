@@ -1,3 +1,4 @@
+[hidden] { display: none !important; }
 :root {
   --accent: #b3122e;
   --bg: #f4f2ee;
@@ -185,6 +186,10 @@ body.resizing { cursor: col-resize; user-select: none; }
 .print label { display: flex; gap: 6px; align-items: center; color: var(--muted); }
 #btLog { max-height: 160px; overflow: auto; font-size: 10px; background: #f6f4f0; padding: 6px; border-radius: 6px; white-space: pre-wrap; word-break: break-all; }
 #btStatus.err { color: #b00020; }
+.ioshelp { background: #f6f4f0; border-radius: 8px; padding: 8px 10px; margin: 6px 0; font-size: 13px; }
+.ioshelp p, .ioshelp ol { margin: 4px 0; }
+.ioshelp ol { padding-left: 18px; }
+.ioshelp li { margin: 4px 0; }
 #btStatus.ok { color: #1b7a32; }
 
 /* ---------- small screens / phones ---------- */

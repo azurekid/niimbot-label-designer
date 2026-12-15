@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#b3122e">
 <title>Label Designer for Niimbot B21</title>
-<link rel="stylesheet" href="css/style.css?v=29">
+<link rel="stylesheet" href="css/style.css?v=31">
 </head>
 <body>
 <header class="topbar">
@@ -96,6 +96,7 @@
       <label class="slider">Threshold <input type="range" id="threshold" min="40" max="220" value="128"><output id="thresholdOut">128</output></label>
       <div class="row">
         <button id="exportPng" class="primary">Export PNG</button>
+        <button id="sharePng" hidden title="Send the label to another app, e.g. the Niimbot app or Photos">⇪ Share</button>
         <button id="saveDesign">Save design</button>
         <label class="btn">Open<input type="file" id="openDesign" accept=".json,application/json" hidden></label>
       </div>
@@ -104,6 +105,14 @@
     <section class="print" data-tab="print">
       <h3>Print over Bluetooth <span class="badge">experimental</span></h3>
       <p class="muted small">Not yet confirmed on every B21 version. If it fails, try another print method, or export the PNG.</p>
+      <div id="iosHelp" class="ioshelp" hidden>
+        <p><strong>On iPhone and iPad</strong>, Safari can’t talk to Bluetooth printers (Apple doesn’t allow it in any iOS browser). Two ways to print:</p>
+        <ol>
+          <li><strong>Niimbot app:</strong> tap <em>Share</em>, then pick the Niimbot app (or <em>Save Image</em> and add it as a picture in the Niimbot app). The image is exactly the label size at 203 dpi.</li>
+          <li><strong>Directly from here:</strong> install the free <em>Bluefy – Web BLE Browser</em> app from the App Store, then open this page in it and use <em>Connect printer</em>.</li>
+        </ol>
+        <div class="row"><button id="btShare" class="primary" hidden>⇪ Share label</button><button id="btCopyLink" type="button">Copy link for Bluefy</button></div>
+      </div>
       <div class="row">
         <label>Density <select id="density"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
         <label>Copies <input type="number" id="copies" min="1" max="50" value="1"></label>
@@ -206,23 +215,23 @@
   <button type="button" data-tab="print">⎙ Export &amp; print</button>
 </nav>
 
-<script src="js/core.js?v=29"></script>
-<script src="js/sizes.js?v=29"></script>
-<script src="js/render.js?v=29"></script>
-<script src="js/themes/basic.js?v=29"></script>
-<script src="js/themes/christmas.js?v=29"></script>
-<script src="js/themes/christmas-more.js?v=29"></script>
-<script src="js/themes/christmas-extra.js?v=29"></script>
-<script src="js/themes/christmas-templates.js?v=29"></script>
-<script src="js/themes/kit.js?v=29"></script>
-<script src="js/themes/birthday.js?v=29"></script>
-<script src="js/themes/wedding.js?v=29"></script>
-<script src="js/themes/valentine.js?v=29"></script>
-<script src="js/themes/easter.js?v=29"></script>
-<script src="js/themes/thanksgiving.js?v=29"></script>
-<script src="js/themes/school.js?v=29"></script>
+<script src="js/core.js?v=31"></script>
+<script src="js/sizes.js?v=31"></script>
+<script src="js/render.js?v=31"></script>
+<script src="js/themes/basic.js?v=31"></script>
+<script src="js/themes/christmas.js?v=31"></script>
+<script src="js/themes/christmas-more.js?v=31"></script>
+<script src="js/themes/christmas-extra.js?v=31"></script>
+<script src="js/themes/christmas-templates.js?v=31"></script>
+<script src="js/themes/kit.js?v=31"></script>
+<script src="js/themes/birthday.js?v=31"></script>
+<script src="js/themes/wedding.js?v=31"></script>
+<script src="js/themes/valentine.js?v=31"></script>
+<script src="js/themes/easter.js?v=31"></script>
+<script src="js/themes/thanksgiving.js?v=31"></script>
+<script src="js/themes/school.js?v=31"></script>
 <!-- Add new themes here, after kit.js -->
-<script src="js/niimbot.js?v=29"></script>
-<script src="js/app.js?v=29"></script>
+<script src="js/niimbot.js?v=31"></script>
+<script src="js/app.js?v=31"></script>
 </body>
 </html>

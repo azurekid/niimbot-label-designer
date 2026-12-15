@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#b3122e">
 <title>Label Designer for Niimbot B21</title>
-<link rel="stylesheet" href="css/style.css?v=17">
+<link rel="stylesheet" href="css/style.css?v=28">
 </head>
 <body>
 <header class="topbar">
@@ -133,6 +133,7 @@
   <div class="gal-head">
     <h2>Templates</h2>
     <input type="search" id="galSearch" placeholder="Search templates…" autocomplete="off">
+    <div class="chips" id="galThemes"></div>
     <span class="muted small" id="galInfo"></span>
     <span class="spacer"></span>
     <button id="galClose" aria-label="Close">✕</button>
@@ -158,6 +159,7 @@
     <section class="wz-page" data-page="1">
       <h3>2. Pick a design</h3>
       <p class="muted">Start from a ready-made design, or from an empty label. You can change everything afterwards.</p>
+      <div class="chips" id="wzThemes"></div>
       <input type="search" id="wzSearch" placeholder="Search designs…" autocomplete="off">
       <div class="gal-grid wz-grid" id="wzGrid"></div>
     </section>
@@ -198,16 +200,23 @@
   <button type="button" data-tab="print">⎙ Export &amp; print</button>
 </nav>
 
-<script src="js/core.js?v=17"></script>
-<script src="js/sizes.js?v=17"></script>
-<script src="js/render.js?v=17"></script>
-<script src="js/themes/basic.js?v=17"></script>
-<script src="js/themes/christmas.js?v=17"></script>
-<script src="js/themes/christmas-more.js?v=17"></script>
-<script src="js/themes/christmas-extra.js?v=17"></script>
-<script src="js/themes/christmas-templates.js?v=17"></script>
-<!-- Add new themes here, e.g. <script src="js/themes/birthday.js?v=17"></script> -->
-<script src="js/niimbot.js?v=17"></script>
-<script src="js/app.js?v=17"></script>
+<script src="js/core.js?v=28"></script>
+<script src="js/sizes.js?v=28"></script>
+<script src="js/render.js?v=28"></script>
+<script src="js/themes/basic.js?v=28"></script>
+<script src="js/themes/christmas.js?v=28"></script>
+<script src="js/themes/christmas-more.js?v=28"></script>
+<script src="js/themes/christmas-extra.js?v=28"></script>
+<script src="js/themes/christmas-templates.js?v=28"></script>
+<script src="js/themes/kit.js?v=28"></script>
+<script src="js/themes/birthday.js?v=28"></script>
+<script src="js/themes/wedding.js?v=28"></script>
+<script src="js/themes/valentine.js?v=28"></script>
+<script src="js/themes/easter.js?v=28"></script>
+<script src="js/themes/thanksgiving.js?v=28"></script>
+<script src="js/themes/school.js?v=28"></script>
+<!-- Add new themes here, after kit.js -->
+<script src="js/niimbot.js?v=28"></script>
+<script src="js/app.js?v=28"></script>
 </body>
 </html>

@@ -25,6 +25,7 @@ window.LD = (function () {
     if (!t.id || !t.name) throw new Error('Theme needs id and name');
     themes.push(Object.assign({
       accent: '#333',
+      category: 'Other',   // groups themes in the picker, e.g. 'Celebrations'
       fonts: [],
       decorations: {},     // key -> { name, viewBox:[w,h], draw(ctx, opts) }
       borders: {},         // key -> { name, draw(ctx, W, H, el) }

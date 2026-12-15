@@ -24,9 +24,14 @@ Then open http://localhost:8000 in Chrome or Edge. Safari and Firefox have no We
   preview) → print over Bluetooth, download the PNG, or keep designing in the editor. It opens by itself on the first visit.
 - **▦ Templates**: a searchable gallery of every template, previewed at the current label size.
 - Label size picker (first and default: **T50\*30, 50 × 30 mm = 400 × 240 px**).
-- Christmas theme: 66 decorations, 21 themed borders + 5 basic ones, 49 templates (+ Blank). Includes the
-  *Gingerbread garland* ribbon (also the "Gingerbread garland (top)" border), and every piece of it is a decoration of its
-  own: polka-dot tree, bell (line), mitten, puffy star, bow, garland loop, plus the leafy branch.
+- **Themes**, grouped by category in the theme picker, the template gallery and the New label wizard. Category
+  **Celebrations**: Christmas, Birthday, Wedding, Valentine's Day, Easter, Thanksgiving and Back to School. Each has
+  66 decorations, 21 themed borders (+ 5 basic ones) and 49 templates (+ Blank).
+  - Christmas includes the *Gingerbread garland* ribbon (also the "Gingerbread garland (top)" border), and every piece
+    of it is a decoration of its own: polka-dot tree, bell (line), mitten, puffy star, bow, garland loop, leafy branch.
+  - Birthday has number candles and number balloons 0–9 for any age (e.g. *Sweet Sixteen*, *Forty & Fabulous*).
+  - In the six newer themes some decorations are generated variants of the hand-drawn ones (in a badge circle, as a
+    trio, with sparkles, or as a pair), named e.g. "Cupcake badge".
 - Sidebars can be resized by dragging the handle next to them (double-click hides/shows one); the tile-size slider
   makes the decoration tiles bigger or smaller.
 - Text (any installed font, bold/italic, alignment, auto-fit, white-on-black), images (auto-dithered), basic shapes.
@@ -100,7 +105,25 @@ Pixels are calculated as mm × 8. Optional: `labelType` (1 = gaps, 2 = black mar
 
 ## Add a theme
 
-1. Copy `js/themes/christmas.js` to e.g. `js/themes/birthday.js` and change `id`, `name`, `accent`, `fonts`.
+The quickest way is the kit (`js/themes/kit.js`), which the Celebrations themes (other than Christmas) use; see
+`js/themes/birthday.js`:
+
+- `K.draw` has drawing helpers (heart, star, leaf, flower, bow, balloon, egg, sparkle, fill/outline painting).
+- `K.variants(decorations, keys, 66)` adds badge / trio / sparkle / pair versions until the theme has 66 decorations.
+- `K.borders({ key: [name, style, options] })` builds borders from decorations, with the styles `corners`, `rows`,
+  `chain`, `garland`, `scatter`, `framed`, `bunting`, `topbottom` and `dashframe`, or pass your own draw function.
+- `K.templates([[name, layout, border, font, title, subtitle, [decorations], extra], …])` builds templates from
+  layouts (`left`, `right`, `center`, `flank`, `banner`, `row`, `big`, `tag`, `name`, `ribbon`, `jar`, `duo`), keeps them
+  clear of the border and scales them to every label size. Font letters: S script, F serif, P display, R rounded,
+  B block, C clean, H handwriting, D doodle, K chalk, M marker.
+- `K.theme({ id, name, accent, fonts, decorations, borders, templates })` registers it in *Celebrations*; pass
+  `category` for another group.
+
+Decoration keys must be unique across all themes, so give them a prefix (`bd_`, `wd_`, …).
+
+Or write a theme by hand:
+
+1. Copy `js/themes/christmas.js` to e.g. `js/themes/yourtheme.js` and change `id`, `name`, `accent`, `fonts`.
 2. Replace `decorations`. Each one is
    `{ name, viewBox: [w, h], draw(ctx, o) }`, drawn with canvas calls in viewBox coordinates.
    Ink is already black; `o.outline` says whether the user chose the outline style; use `o.paper` (white) for cut-outs.
@@ -108,7 +131,8 @@ Pixels are calculated as mm × 8. Optional: `labelType` (1 = gaps, 2 = black mar
 3. Replace `borders`: `{ name, draw(ctx, W, H, el, api) }`, where `el.margin` / `el.thickness` are user settings
    and `api.deco(ctx, key, x, y, size, {rot, flip})` draws any decoration.
 4. Replace `templates`: `{ name, build(size) }` returning a list of elements (see the helpers `T`, `D`, `B`).
-5. Add `<script src="js/themes/birthday.js"></script>` in `index.html` after the Christmas line.
+5. Add `<script src="js/themes/yourtheme.js"></script>` in `index.html` after `kit.js`, and register with
+   `LD.registerTheme({ …, category: 'Celebrations' })` (themes without a category go under *Other*).
 
 A theme can also be extended from a second file: `js/themes/christmas-more.js` does `LD.getTheme('christmas')` and adds
 decorations, borders and templates. Its templates are laid out on a 400 × 240 grid and scaled to every label size.
@@ -124,7 +148,8 @@ Designs may mix decorations from different themes; basic shapes and borders (`js
 |---|---|
 | `js/core.js` | size/theme registries |
 | `js/sizes.js` | label sizes |
-| `js/themes/*.js` | themes (decorations, borders, templates); Christmas is spread over `christmas.js`, `christmas-more.js`, `christmas-extra.js` and `christmas-templates.js` |
+| `js/themes/*.js` | themes (decorations, borders, templates); Christmas is spread over `christmas.js`, `christmas-more.js`, `christmas-extra.js` and `christmas-templates.js`; `birthday.js`, `wedding.js`, `valentine.js`, `easter.js`, `thanksgiving.js`, `school.js` |
+| `js/themes/kit.js` | shared helpers for building themes (drawing, variants, border styles, template layouts) |
 | `js/render.js` | draws a design at printer resolution and converts to black & white |
 | `js/niimbot.js` | experimental B21 Bluetooth driver |
 | `js/app.js` | the editor UI |

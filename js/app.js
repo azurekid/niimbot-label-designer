@@ -442,6 +442,7 @@
   }
   function fillGallery() {
     const grid = $('galGrid'), S = size(), t = theme(), q = $('galSearch').value.trim().toLowerCase();
+    themeChips($('galThemes'), t.id, (id) => { setTheme(id); fillGallery(); });
     const job = ++galJob, list = t.templates.filter(tpl => !q || tpl.name.toLowerCase().includes(q));
     grid.innerHTML = '';
     $('galInfo').textContent = `${list.length} for ${S.name}`;
@@ -477,7 +478,7 @@
   $('gallery').addEventListener('click', (e) => { if (e.target === $('gallery')) $('gallery').close(); }); // click on the backdrop
 
   /* ---------------- new-label wizard (guided path) ---------------- */
-  const wz = { step: 0, sizeId: null, tpl: undefined, applied: null };
+  const wz = { step: 0, sizeId: null, themeId: null, tpl: undefined, applied: null };
   const STEPS = 4;
   function previewTemplate(tpl, S, canvas) {
     const els = tpl ? tpl.build(S).map((e, k) => { e.id = 'w' + k; if (e.type === 'text') e.font = resolveFont(e.font); return e; }) : [];
@@ -492,7 +493,7 @@
     canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
   }
   function openWizard() {
-    Object.assign(wz, { step: 0, sizeId: design.sizeId, tpl: undefined, applied: null });
+    Object.assign(wz, { step: 0, sizeId: design.sizeId, themeId: design.themeId, tpl: undefined, applied: null });
     $('wzSearch').value = '';
     showWizardStep(0);
     if (!$('wizard').open) $('wizard').showModal();
@@ -502,11 +503,11 @@
     return '';
   }
   function applyWizardChoice() {
-    const key = wz.sizeId + '|' + (wz.tpl ? wz.tpl.name : '(empty)');
+    const key = wz.sizeId + '|' + wz.themeId + '|' + (wz.tpl ? wz.tpl.name : '(empty)');
     if (wz.applied === key) return; // same choice as before: keep the text already typed
     wz.applied = key;
     checkpoint();
-    design.sizeId = wz.sizeId;
+    design.sizeId = wz.sizeId; design.themeId = wz.themeId;
     syncTopbar(); buildPalette();
     if (wz.tpl) applyTemplate(wz.tpl);
     else { design.elements = []; selId = null; changed(true); }
@@ -547,7 +548,8 @@
   function fillWizardDesigns() {
     const grid = $('wzGrid'), S = LD.getSize(wz.sizeId), q = $('wzSearch').value.trim().toLowerCase();
     const job = ++wzJob;
-    const list = [null, ...theme().templates.filter(t => t.name !== 'Blank')].filter(t => !q || (t ? t.name : 'empty label').toLowerCase().includes(q));
+    themeChips($('wzThemes'), wz.themeId, (id) => { wz.themeId = id; wz.tpl = undefined; fillWizardDesigns(); });
+    const list = [null, ...LD.getTheme(wz.themeId).templates.filter(t => t.name !== 'Blank')].filter(t => !q || (t ? t.name : 'empty label').toLowerCase().includes(q));
     grid.innerHTML = '';
     const cards = list.map(tpl => {
       const b = document.createElement('button'); b.type = 'button';
@@ -657,7 +659,11 @@
   /* ---------------- top bar ---------------- */
   function syncTopbar() {
     const th = $('themeSel'); th.innerHTML = '';
-    LD.themes.filter(t => !t.hidden).forEach(t => th.append(new Option(t.name, t.id)));
+    for (const [cat, list] of themeGroups()) {
+      const g = document.createElement('optgroup'); g.label = cat;
+      list.forEach(t => g.append(new Option(t.name, t.id)));
+      th.append(g);
+    }
     th.value = design.themeId;
     const sz = $('sizeSel'); sz.innerHTML = '';
     LD.sizes.forEach(s => sz.append(new Option(s.name, s.id)));
@@ -665,7 +671,30 @@
     document.querySelector(`input[name=mode][value=${design.output.mode}]`).checked = true;
     $('threshold').value = design.output.threshold; $('thresholdOut').textContent = design.output.threshold;
   }
-  $('themeSel').addEventListener('change', (e) => { checkpoint(); design.themeId = e.target.value; buildPalette(); changed(); });
+  $('themeSel').addEventListener('change', (e) => setTheme(e.target.value));
+  function setTheme(id) {
+    if (id === design.themeId) return;
+    checkpoint(); design.themeId = id; $('themeSel').value = id; buildPalette(); changed();
+  }
+  /** Visible themes grouped by category, in registration order: [[category, [themes]], …] */
+  function themeGroups() {
+    const groups = new Map();
+    LD.themes.filter(t => !t.hidden).forEach(t => { if (!groups.has(t.category)) groups.set(t.category, []); groups.get(t.category).push(t); });
+    return [...groups];
+  }
+  /** Theme chips (gallery and wizard): onPick(themeId) */
+  function themeChips(box, current, onPick) {
+    box.innerHTML = '';
+    for (const [cat, list] of themeGroups()) {
+      box.append(Object.assign(document.createElement('span'), { className: 'cat', textContent: cat }));
+      for (const t of list) {
+        const b = document.createElement('button'); b.type = 'button'; b.textContent = t.name;
+        b.className = t.id === current ? 'on' : '';
+        b.addEventListener('click', () => onPick(t.id));
+        box.append(b);
+      }
+    }
+  }
   $('sizeSel').addEventListener('change', (e) => {
     checkpoint();
     const a = size(), b = LD.getSize(e.target.value);

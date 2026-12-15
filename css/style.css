@@ -109,6 +109,13 @@ body.resizing { cursor: col-resize; user-select: none; }
 .wz-foot { display: flex; align-items: center; gap: 10px; padding: 12px 18px; border-top: 1px solid var(--line); }
 .wz-foot button { padding: 8px 18px; }
 
+.chips { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.chips .cat { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-right: 2px; }
+.chips button { padding: 4px 12px; border-radius: 16px; font-size: 13px; }
+.chips button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+#wzThemes { margin: 0 0 10px; }
+.gal-head .chips { flex-basis: 100%; }
+
 /* ---------- template gallery ---------- */
 #gallery {
   width: min(1100px, 94vw); height: min(780px, 90vh); max-height: 90vh; padding: 0; border: none; border-radius: 12px;

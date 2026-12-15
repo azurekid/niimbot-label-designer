@@ -729,6 +729,7 @@
   LD.registerTheme({
     id: 'christmas',
     name: 'Christmas',
+    category: 'Celebrations',
     accent: '#b3122e',
     fonts: ['Snell Roundhand', 'Apple Chancery', 'Brush Script MT', 'Chalkduster', 'Marker Felt', 'Georgia', 'Papyrus'],
     decorations, borders, templates
